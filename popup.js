@@ -205,7 +205,7 @@ document.getElementById('clickMe').addEventListener('click', async () => {
       }
     }
 
-    summaryDiv.textContent = summary;
+    summaryDiv.innerHTML = marked.parse(summary);
 
   } catch (error) {
     console.error(error);
