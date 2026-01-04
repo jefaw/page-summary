@@ -1,15 +1,78 @@
 // popup.js
 
-// Load saved API key on popup open
-document.addEventListener('DOMContentLoaded', async () => {
-  const result = await chrome.storage.local.get(['apiKey']);
-  if (result.apiKey) {
-    document.getElementById('keySection').style.display = 'none';
-    document.getElementById('keySaved').style.display = 'block';
-  } else {
-    document.getElementById('keySection').style.display = 'block';
-    document.getElementById('keySaved').style.display = 'none';
+const models = [
+  {
+    id: 'gemini',
+    name: 'Google Gemini 2.5 Flash',
+    endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+    keyName: 'apiKey'
+  },
+  {
+    id: 'openai',
+    name: 'OpenAI GPT-4',
+    endpoint: 'https://api.openai.com/v1/chat/completions',
+    keyName: 'openaiKey'
   }
+  // Add more models here easily
+];
+
+let apiKeys = {};
+
+// Load saved API keys on popup open
+document.addEventListener('DOMContentLoaded', async () => {
+  const keys = models.map(m => m.keyName);
+  const result = await chrome.storage.local.get(keys);
+  apiKeys = result;
+  populateModelSelect();
+});
+
+// Populate the model select dropdown
+function populateModelSelect() {
+  const select = document.getElementById('modelSelect');
+  select.innerHTML = '';
+  models.forEach(model => {
+    const option = document.createElement('option');
+    option.value = model.id;
+    option.textContent = model.name;
+    select.appendChild(option);
+  });
+  if (select.options.length > 0) {
+    select.value = select.options[0].value;
+    updateKeyDisplay(select.value);
+  }
+}
+
+// Update key display based on selected model
+function updateKeyDisplay(modelId) {
+  const model = models.find(m => m.id === modelId);
+  if (!model) return;
+  document.getElementById('modelName').textContent = model.name;
+  const hasKey = apiKeys[model.keyName];
+  if (hasKey) {
+    document.getElementById('apiKey').style.display = 'none';
+    document.getElementById('keyActions').style.display = 'none';
+    document.getElementById('keyStatus').style.display = 'block';
+  } else {
+    document.getElementById('apiKey').style.display = 'block';
+    document.getElementById('keyActions').style.display = 'block';
+    document.getElementById('keyStatus').style.display = 'none';
+  }
+  document.getElementById('apiKey').value = '';
+}
+
+// Show key input section for a model
+function showKeySection(modelId) {
+  const model = models.find(m => m.id === modelId);
+  document.getElementById('modelName').textContent = model.name;
+  document.getElementById('keySection').style.display = 'block';
+  document.getElementById('keySaved').style.display = 'none';
+}
+
+// Model select change
+document.getElementById('modelSelect').addEventListener('change', (e) => {
+  const modelId = e.target.value;
+  document.getElementById('error').textContent = '';
+  updateKeyDisplay(modelId);
 });
 
 // Save key button
@@ -19,40 +82,58 @@ document.getElementById('saveKey').addEventListener('click', async () => {
     alert('Please enter an API key to save.');
     return;
   }
-  await chrome.storage.local.set({ apiKey });
-  document.getElementById('keySection').style.display = 'none';
-  document.getElementById('keySaved').style.display = 'block';
+  const modelId = document.getElementById('modelSelect').value;
+  const model = models.find(m => m.id === modelId);
+  apiKeys[model.keyName] = apiKey;
+  await chrome.storage.local.set({ [model.keyName]: apiKey });
+  updateKeyDisplay(modelId);
+});
+
+// Cancel key button
+document.getElementById('cancelKey').addEventListener('click', () => {
+  document.getElementById('apiKey').value = '';
+  const modelId = document.getElementById('modelSelect').value;
+  updateKeyDisplay(modelId);
 });
 
 // Edit key button
 document.getElementById('editKey').addEventListener('click', () => {
-  document.getElementById('keySection').style.display = 'block';
-  document.getElementById('keySaved').style.display = 'none';
+  const modelId = document.getElementById('modelSelect').value;
+  const model = models.find(m => m.id === modelId);
+  document.getElementById('apiKey').style.display = 'block';
+  document.getElementById('apiKey').value = apiKeys[model.keyName] || '';
+  document.getElementById('keyActions').style.display = 'block';
+  document.getElementById('keyStatus').style.display = 'none';
 });
 
 // Delete key button
 document.getElementById('deleteKey').addEventListener('click', async () => {
-  await chrome.storage.local.remove(['apiKey']);
+  const modelId = document.getElementById('modelSelect').value;
+  const model = models.find(m => m.id === modelId);
+  delete apiKeys[model.keyName];
+  await chrome.storage.local.remove([model.keyName]);
   document.getElementById('apiKey').value = '';
-  document.getElementById('keySection').style.display = 'block';
-  document.getElementById('keySaved').style.display = 'none';
+  updateKeyDisplay(modelId);
 });
 
+// Summarize button
 document.getElementById('clickMe').addEventListener('click', async () => {
-  // Get API key from storage or input
-  let apiKey = document.getElementById('apiKey').value.trim();
-  if (!apiKey) {
-    const result = await chrome.storage.local.get(['apiKey']);
-    apiKey = result.apiKey;
+  const modelId = document.getElementById('modelSelect').value;
+  if (!modelId) {
+    alert('Please select a model.');
+    return;
   }
-
+  const model = models.find(m => m.id === modelId);
+  const apiKey = apiKeys[model.keyName];
   if (!apiKey) {
-    alert('Please enter or save your Google Gemini API key.');
+    document.getElementById('error').textContent = 'No API key provided for this model. Please add one.';
+    updateKeyDisplay(modelId);
     return;
   }
 
   const summaryDiv = document.getElementById('summary');
   summaryDiv.textContent = 'Extracting page content...';
+  document.getElementById('error').textContent = '';
 
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -73,42 +154,60 @@ document.getElementById('clickMe').addEventListener('click', async () => {
 
     summaryDiv.textContent = 'Summarizing...';
 
-    // 2. USE THE CORRECT MODEL 
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: `Summarize this:\n\n${pageText}` }] }]
-      })
-    });
+    let response;
+    if (model.id === 'gemini') {
+      response = await fetch(`${model.endpoint}?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Summarize this:\n\n${pageText}` }] }]
+        })
+      });
+    } else if (model.id === 'openai') {
+      response = await fetch(model.endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: 'gpt-4',
+          messages: [{ role: 'user', content: `Summarize this:\n\n${pageText}` }],
+          max_tokens: 500
+        })
+      });
+    }
 
-    // 3. DETAILED ERROR HANDLING
     if (!response.ok) {
-      // Try to parse the specific error JSON from Google
       const errorData = await response.json().catch(() => null);
-      
       let errorMessage = `API Error: ${response.status} ${response.statusText}`;
-      
-      // If Google sent a detailed error message, use that instead
-      if (errorData && errorData.error && errorData.error.message) {
-        errorMessage = `API Error (${response.status}): ${errorData.error.message}`;
+      if (errorData && errorData.error) {
+        errorMessage = `API Error (${response.status}): ${errorData.error.message || errorData.error}`;
       }
-
       throw new Error(errorMessage);
     }
 
     const data = await response.json();
-    
-    if (data.candidates && data.candidates.length > 0) {
-        summaryDiv.textContent = data.candidates[0].content.parts[0].text.trim();
-    } else {
-        summaryDiv.textContent = "Summary blocked by safety filters.";
+    let summary = '';
+    if (model.id === 'gemini') {
+      if (data.candidates && data.candidates.length > 0) {
+        summary = data.candidates[0].content.parts[0].text.trim();
+      } else {
+        summary = "Summary blocked by safety filters.";
+      }
+    } else if (model.id === 'openai') {
+      if (data.choices && data.choices.length > 0) {
+        summary = data.choices[0].message.content.trim();
+      } else {
+        summary = "No summary generated.";
+      }
     }
 
+    summaryDiv.textContent = summary;
+
   } catch (error) {
-    // 4. DISPLAY THE ERROR ON SCREEN
     console.error(error);
-    summaryDiv.style.color = 'red'; // Make error distinct
+    summaryDiv.style.color = 'red';
     summaryDiv.textContent = error.message;
   }
 });

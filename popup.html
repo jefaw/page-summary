@@ -24,15 +24,23 @@
   <body>
     <h1>Page Summary</h1>
     <p>Summarize the current page content.</p>
-    <div id="keySection">
-      <label for="apiKey">Google AI API Key:</label>
-      <input type="password" id="apiKey" placeholder="Enter your API key" style="width: 100%; margin-bottom: 10px;">
-      <button id="saveKey">Save Key</button>
+    <div>
+      <label for="modelSelect">Select AI Model:</label>
+      <select id="modelSelect" style="width: 100%; margin-bottom: 10px;"></select>
     </div>
-    <div id="keySaved" style="display: none; margin-bottom: 10px;">
-      <p>API Key saved. <button id="editKey">Edit Key</button> <button id="deleteKey">Delete Key</button></p>
+    <div id="keyManagement" style="margin-bottom: 10px;">
+      <label for="apiKey">API Key for <span id="modelName"></span>:</label>
+      <input type="password" id="apiKey" placeholder="Enter your API key" style="width: 100%; margin-bottom: 10px;">
+      <div id="keyActions">
+        <button id="saveKey">Save Key</button>
+        <button id="cancelKey">Cancel</button>
+      </div>
+      <div id="keyStatus" style="display: none;">
+        <p>API Key saved. <button id="editKey">Edit Key</button> <button id="deleteKey">Delete Key</button></p>
+      </div>
     </div>
     <button id="clickMe">Summarize Current Page</button>
+    <div id="error" style="color: red; margin-top: 10px;"></div>
     <div id="summary" style="margin-top: 20px; white-space: pre-wrap;"></div>
     <script src="popup.js"></script>
   </body>
