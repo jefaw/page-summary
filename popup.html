@@ -29,17 +29,17 @@
       <select id="modelSelect" style="width: 100%; margin-bottom: 10px;"></select>
     </div>
     <div id="keyManagement" style="margin-bottom: 10px;">
-      <label for="apiKey">API Key for <span id="modelName"></span>:</label>
+      <label id="apiKeyLabel" for="apiKey">API Key for <span id="modelName"></span>:</label>
       <input type="password" id="apiKey" placeholder="Enter your API key" style="width: 100%; margin-bottom: 10px;">
       <div id="keyActions">
         <button id="saveKey">Save Key</button>
         <button id="cancelKey">Cancel</button>
       </div>
       <div id="keyStatus" style="display: none;">
-        <p>API Key saved. <button id="editKey">Edit Key</button> <button id="deleteKey">Delete Key</button></p>
+        <p>API Key saved. <button id="editKey" style="font-size: smaller; background-color: rgb(108, 108, 37); padding: 5px;">Edit Key</button> <button id="deleteKey" style="font-size: smaller; background-color: rgb(124, 31, 11); padding: 5px;">Delete Key</button></p>
       </div>
     </div>
-    <button id="clickMe">Summarize Current Page</button>
+    <button id="clickMe" style="background-color: rgb(12, 132, 30);"">Summarize Current Page</button>
     <div id="error" style="color: red; margin-top: 10px;"></div>
     <div id="summary" style="margin-top: 20px; white-space: pre-wrap;"></div>
     <script src="popup.js"></script>

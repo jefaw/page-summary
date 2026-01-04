@@ -48,6 +48,7 @@ function updateKeyDisplay(modelId) {
   if (!model) return;
   document.getElementById('modelName').textContent = model.name;
   const hasKey = apiKeys[model.keyName];
+  document.getElementById('apiKeyLabel').style.display = hasKey ? 'none' : 'block';
   if (hasKey) {
     document.getElementById('apiKey').style.display = 'none';
     document.getElementById('keyActions').style.display = 'none';
@@ -100,6 +101,7 @@ document.getElementById('cancelKey').addEventListener('click', () => {
 document.getElementById('editKey').addEventListener('click', () => {
   const modelId = document.getElementById('modelSelect').value;
   const model = models.find(m => m.id === modelId);
+  document.getElementById('apiKeyLabel').style.display = 'block';
   document.getElementById('apiKey').style.display = 'block';
   document.getElementById('apiKey').value = apiKeys[model.keyName] || '';
   document.getElementById('keyActions').style.display = 'block';
