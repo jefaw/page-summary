@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Page Summary</title>
+    <style>
+      body {
+        width: 300px;
+        padding: 20px;
+        font-family: Arial, sans-serif;
+      }
+      button {
+        padding: 10px;
+        background-color: #4285f4;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #3367d6;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Page Summary</h1>
+    <p>Summarize the current page content.</p>
+    <div id="keySection">
+      <label for="apiKey">Google AI API Key:</label>
+      <input type="password" id="apiKey" placeholder="Enter your API key" style="width: 100%; margin-bottom: 10px;">
+      <button id="saveKey">Save Key</button>
+    </div>
+    <div id="keySaved" style="display: none; margin-bottom: 10px;">
+      <p>API Key saved. <button id="editKey">Edit Key</button> <button id="deleteKey">Delete Key</button></p>
+    </div>
+    <button id="clickMe">Summarize Current Page</button>
+    <div id="summary" style="margin-top: 20px; white-space: pre-wrap;"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>

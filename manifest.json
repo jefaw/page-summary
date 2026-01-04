@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Page Summary",
+  "version": "1.0",
+  "description": "A page summarizer Chrome extension",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Page Summary"
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://generativelanguage.googleapis.com/*"]
+}
